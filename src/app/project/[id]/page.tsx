@@ -114,7 +114,7 @@ export default function ProjectPage() {
                 <input
                     ref={fileInputRef}
                     type="file"
-                    accept=".pdf"
+                    accept=".pdf,.txt"
                     onChange={handleUpload}
                     style={{ display: 'none' }}
                 />
@@ -146,7 +146,7 @@ export default function ProjectPage() {
                         <div style={{ fontSize: 40, marginBottom: 12 }}>📄</div>
                         <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 6 }}>No documents yet</h3>
                         <p style={{ color: 'var(--text-secondary)', fontSize: 13 }}>
-                            Upload PDF documents to start building your knowledge base.
+                            Upload PDF or TXT documents to start building your knowledge base.
                         </p>
                     </div>
                 ) : (
@@ -156,11 +156,11 @@ export default function ProjectPage() {
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                                     <div style={{
                                         width: 36, height: 36, borderRadius: 8,
-                                        background: 'rgba(239, 68, 68, 0.1)',
+                                        background: doc.name.endsWith('.txt') ? 'rgba(59, 130, 246, 0.1)' : 'rgba(239, 68, 68, 0.1)',
                                         display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                        fontSize: 11, fontWeight: 700, color: '#ef4444'
+                                        fontSize: 11, fontWeight: 700, color: doc.name.endsWith('.txt') ? '#3b82f6' : '#ef4444'
                                     }}>
-                                        PDF
+                                        {doc.name.endsWith('.txt') ? 'TXT' : 'PDF'}
                                     </div>
                                     <div>
                                         <p style={{ fontWeight: 500, fontSize: 14 }}>{doc.name}</p>
@@ -180,7 +180,7 @@ export default function ProjectPage() {
                                     <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                                         <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3" />
                                     </svg>
-                                    Open PDF
+                                    Open File
                                 </a>
                             </div>
                         ))}

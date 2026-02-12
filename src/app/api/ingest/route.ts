@@ -21,18 +21,28 @@ export async function POST(req: NextRequest) {
         const arrayBuffer = await file.arrayBuffer();
         const buffer = Buffer.from(arrayBuffer);
         const uploadResult = await uploadToCloudinary(buffer, file.name);
-        const pdfUrl = uploadResult.secure_url;
+        const fileUrl = uploadResult.secure_url;
 
-        // 2. Text Extraction Strategy
+        // 2. Detect file type and extract text
+        const isTxt = file.name.toLowerCase().endsWith('.txt');
         let pages: OCRPage[] = [];
-        const pageCount = await getPdfPageCount(buffer);
 
-        if (pageCount < 3) {
-            console.log(`PDF has ${pageCount} pages (< 3). Using OCR.space.`);
-            pages = await extractTextFromUrl(pdfUrl, process.env.OCR_SPACE_API_KEY || '');
+        if (isTxt) {
+            // For .txt files, read content directly — no OCR/parsing needed
+            const textContent = buffer.toString('utf-8');
+            console.log(`TXT file detected. Reading content directly.`);
+            pages = [{ pageText: textContent, pageNumber: 1 }];
         } else {
-            console.log(`PDF has ${pageCount} pages (>= 3). Using local PDF parser.`);
-            pages = await parsePdfLocally(buffer);
+            // PDF text extraction strategy
+            const pageCount = await getPdfPageCount(buffer);
+
+            if (pageCount < 3) {
+                console.log(`PDF has ${pageCount} pages (< 3). Using OCR.space.`);
+                pages = await extractTextFromUrl(fileUrl, process.env.OCR_SPACE_API_KEY || '');
+            } else {
+                console.log(`PDF has ${pageCount} pages (>= 3). Using local PDF parser.`);
+                pages = await parsePdfLocally(buffer);
+            }
         }
 
         // 3. Chunking & Embedding & Indexing
@@ -52,7 +62,7 @@ export async function POST(req: NextRequest) {
                     values: embedding,
                     metadata: {
                         text: chunk.text,
-                        pdfUrl: pdfUrl,
+                        pdfUrl: fileUrl,
                         pageNumber: chunk.pageNumber,
                         docs: file.name,
                         projectId: projectId,
@@ -65,13 +75,12 @@ export async function POST(req: NextRequest) {
         const batchSize = 100;
         for (let i = 0; i < vectors.length; i += batchSize) {
             const batch = vectors.slice(i, i + batchSize);
-            // Correctly passing UpsertOptions object
             await index.upsert({ records: batch });
         }
 
         return NextResponse.json({
             success: true,
-            pdfUrl: pdfUrl,
+            pdfUrl: fileUrl,
             docs: file.name,
             chunksProcessed: vectors.length
         });
