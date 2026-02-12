@@ -234,8 +234,6 @@ I created the required project API (`http://localhost:3000/api/chat`) and also i
 
 The system uses a clean modular architecture where each responsibility (file upload, OCR, PDF parsing, chunking, embeddings, vector search, LLM generation) is isolated into its own module under `src/lib/`, making it highly maintainable and testable.
 
-> I tried to deploy successfully on Vercel, but got some issues — as debugging can take time (less time available), and also not mentioned in assignment, I submitted before successful deployment.
-
 ---
 
 ### 🧑‍💻 Past Related Work
